@@ -25,6 +25,16 @@ class LayerParameters:
             for index, derivative in enumerate(derivatives):
                 values[index] -= learning_rate * derivative
 
+    def load_state(self, state: dict, name: str) -> None:
+        weights = state["weights"]
+        biases = state["biases"]
+        if len(weights) != len(self.weights) or len(biases) != len(self.biases):
+            raise ValueError(f"{name} parameter count disagrees with the architecture")
+        if any(len(row) != len(expected) for row, expected in zip(weights, self.weights)):
+            raise ValueError(f"{name} weight row length disagrees with the architecture")
+        self.weights = [list(row) for row in weights]
+        self.biases = list(biases)
+
 
 def initialize_dense(inputs: int, outputs: int, rng: random.Random) -> LayerParameters:
     limit = math.sqrt(6.0 / (inputs + outputs))

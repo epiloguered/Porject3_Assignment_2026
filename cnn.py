@@ -3,6 +3,8 @@
 import math
 import random
 from collections.abc import Iterable
+from dataclasses import asdict
+from typing import Optional
 
 from network import (
     LayerParameters,
@@ -30,6 +32,7 @@ class CNN:
         if min(filters, output_size) < 1:
             raise ValueError("filter and output counts must be positive")
 
+        self.image_shape = (rows, columns)
         self.input_size = rows * columns
         self.pool_rows = (rows - KERNEL_SIZE + 1) // POOL_SIZE
         self.pool_columns = (columns - KERNEL_SIZE + 1) // POOL_SIZE
@@ -104,17 +107,21 @@ class CNN:
         return evaluate(self.forward, samples)
 
     def gradients(self, batch: list[Sample]) -> tuple[LayerParameters, LayerParameters]:
-        gradients, _, _ = self._backpropagate(batch)
+        gradients, _, _ = self.batch_gradients(batch)
         return gradients
 
-    def _backpropagate(
-        self, batch: list[Sample]
+    def batch_gradients(
+        self, batch: list[Sample], *, normalization_count: Optional[int] = None
     ) -> tuple[tuple[LayerParameters, LayerParameters], float, int]:
+        """Return gradients, loss sum and correct count for a batch or a part of one."""
         if not batch:
             raise ValueError("the batch must contain at least one sample")
+        normalization_count = len(batch) if normalization_count is None else normalization_count
+        if normalization_count < len(batch):
+            raise ValueError("the normalization count must cover the current samples")
         conv_gradient = self.convolution.zeros_like()
         output_gradient = self.output.zeros_like()
-        scale = 1.0 / len(batch)
+        scale = 1.0 / normalization_count
         total_loss = 0.0
         correct = 0
 
@@ -140,7 +147,23 @@ class CNN:
 
     def step(self, batch: list[Sample], learning_rate: float) -> tuple[float, int]:
         """Update parameters and return the batch loss sum and correct count before the update."""
-        gradients, total_loss, correct = self._backpropagate(batch)
+        gradients, total_loss, correct = self.batch_gradients(batch)
         for layer, gradient in zip((self.convolution, self.output), gradients):
             layer.apply_gradient(gradient, learning_rate)
         return total_loss, correct
+
+    def state_dict(self) -> dict:
+        return {
+            "image_shape": self.image_shape,
+            "filters": len(self.convolution.biases),
+            "output_size": len(self.output.biases),
+            "convolution": asdict(self.convolution),
+            "output": asdict(self.output),
+        }
+
+    @classmethod
+    def from_state_dict(cls, state: dict) -> "CNN":
+        model = cls(*state["image_shape"], state["filters"], state["output_size"], seed=0)
+        model.convolution.load_state(state["convolution"], "convolution")
+        model.output.load_state(state["output"], "output")
+        return model

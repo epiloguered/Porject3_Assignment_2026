@@ -49,3 +49,25 @@ python3 -u train_cnn.py
 输入为 `28×28` 图像，经 8 个 `3×3` 卷积核、ReLU 和 `2×2` 最大池化后得到 `8×13×13` 特征，再展平接 10 个 Sigmoid 输出。卷积步长为 1 且无填充，池化步长为 2。最大值相同时选择按行排列的第一个位置，正响应的梯度传回该位置。
 
 脚本先用手算例子检查卷积、ReLU 和池化，再用 `6×6` 合成图像做有限差分，核对两层各 3 个权重和 3 个偏置。训练使用与 MLP 相同的 50 张图、半平方误差及 `48/50` 验收线。默认训练 50 轮，每批 10 张，学习率 `0.2`，种子 `42`。终端显示平均批次更新耗时，该计时覆盖前向传播、反向传播和参数更新。
+
+## CNN 全量训练
+
+```bash
+python3 -u train_cnn_full.py --data-dir mnist --output-dir results/cnn_full_run --workers 12
+```
+
+CNN 使用相同的 55,000 张训练图和 5,000 张验证图。默认训练 5 轮，每批 64 张，学习率 `0.2`。多进程训练时，各进程在同一组参数下处理批内不同样本，梯度按整个批次的大小归一化，汇总后更新一次参数。`--workers 1` 运行串行版本。
+
+模型沿用 MLP 的验证选取规则和输出文件格式。已完成的基线记录在 [results/cnn_full_baseline](results/cnn_full_baseline/)。
+
+## 官方测试集对比
+
+```bash
+python3 -u evaluate_models.py --data-dir mnist --output-dir results/test_comparison_run
+```
+
+脚本默认载入两个全量基线各自的最佳验证权重，在同一份官方测试集上计算准确率和平均半平方误差。`test_predictions.csv` 保存每张图的真实标签与两个预测。`disagreements.png` 第一行是 CNN 答对的分歧样例，第二行是 MLP 答对的分歧样例。每行按测试集顺序选取最多三个不同真实类别，图中位置和预测对应 `disagreements.csv`。正式测试记录见 [results/test_comparison](results/test_comparison/)。
+
+两组最佳权重均来自第 5 轮。MLP 答对 9,322 张，CNN 答对 9,682 张。配对统计中，412 张仅 CNN 答对，52 张仅 MLP 答对。
+
+错分图左上角的 `5` 上横与下方笔画分开，下部形成小环，MLP 判成 `6`，CNN 判成 `5`。右下角的 `7` 顶部拐弯较圆，CNN 判成 `9`，MLP 判成 `7`。 [错分样例图](results/test_comparison/disagreements.png)

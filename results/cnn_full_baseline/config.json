@@ -1,0 +1,44 @@
+{
+  "architecture": [
+    [
+      1,
+      28,
+      28
+    ],
+    [
+      8,
+      26,
+      26
+    ],
+    [
+      8,
+      13,
+      13
+    ],
+    10
+  ],
+  "activation": {
+    "convolution": "relu",
+    "output": "sigmoid"
+  },
+  "convolution": {
+    "kernel": 3,
+    "stride": 1,
+    "padding": 0
+  },
+  "max_pooling": {
+    "window": 2,
+    "stride": 2
+  },
+  "workers": 12,
+  "loss": "mean half squared error",
+  "seed": 42,
+  "data_dir": "mnist",
+  "training_images": 55000,
+  "validation_images": 5000,
+  "epochs": 5,
+  "batch_size": 64,
+  "learning_rate": 0.2,
+  "selection": "maximum validation accuracy, then minimum validation loss",
+  "python_version": "3.12.3"
+}

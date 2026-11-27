@@ -100,12 +100,5 @@ class MLP:
     def from_state_dict(cls, state: dict) -> "MLP":
         model = cls(*state["architecture"], seed=0)
         for name, layer in (("hidden", model.hidden), ("output", model.output)):
-            weights = state[name]["weights"]
-            biases = state[name]["biases"]
-            if len(weights) != len(layer.weights) or len(biases) != len(layer.biases):
-                raise ValueError(f"{name} parameter count disagrees with the architecture")
-            if any(len(row) != len(expected) for row, expected in zip(weights, layer.weights)):
-                raise ValueError(f"{name} weight row length disagrees with the architecture")
-            layer.weights = [list(row) for row in weights]
-            layer.biases = list(biases)
+            layer.load_state(state[name], name)
         return model
