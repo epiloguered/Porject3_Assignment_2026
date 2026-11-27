@@ -12,6 +12,7 @@ from pathlib import Path
 DEFAULT_DATA_DIR = Path(__file__).resolve().parent / "mnist"
 DEFAULT_VALIDATION_SIZE = 5_000
 DEFAULT_SEED = 42
+CLASS_COUNT = 10
 IMAGE_HEADER = struct.Struct(">4I")
 LABEL_HEADER = struct.Struct(">2I")
 
@@ -33,6 +34,13 @@ class MNISTDataset:
         image_size = self.rows * self.columns
         start = index * image_size
         return self.pixels[start : start + image_size]
+
+    def classification_sample(self, index: int) -> tuple[list[float], list[float]]:
+        """Return normalized row-major pixels and a one-hot digit target."""
+        pixels = [pixel / 255.0 for pixel in self.image(index)]
+        target = [0.0] * CLASS_COUNT
+        target[self.labels[index]] = 1.0
+        return pixels, target
 
 
 def _read_idx(path: Path, header: struct.Struct) -> tuple[tuple[int, ...], bytes]:
@@ -65,8 +73,8 @@ def load_mnist(data_dir: Path = DEFAULT_DATA_DIR, split: str = "train") -> MNIST
         raise ValueError(f"{label_path}: expected an IDX label file")
     if label_count != image_count or len(labels) != label_count:
         raise ValueError(f"{label_path}: image and label counts disagree")
-    if max(labels) > 9:
-        raise ValueError(f"{label_path}: labels must be between 0 and 9")
+    if max(labels) >= CLASS_COUNT:
+        raise ValueError(f"{label_path}: labels must be between 0 and {CLASS_COUNT - 1}")
 
     return MNISTDataset(pixels, labels, rows, columns)
 

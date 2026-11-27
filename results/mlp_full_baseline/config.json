@@ -1,0 +1,18 @@
+{
+  "architecture": [
+    784,
+    32,
+    10
+  ],
+  "activation": "sigmoid",
+  "loss": "mean half squared error",
+  "seed": 42,
+  "data_dir": "mnist",
+  "training_images": 55000,
+  "validation_images": 5000,
+  "epochs": 5,
+  "batch_size": 64,
+  "learning_rate": 0.8,
+  "selection": "maximum validation accuracy, then minimum validation loss",
+  "python_version": "3.12.3"
+}

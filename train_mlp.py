@@ -6,13 +6,17 @@ import random
 import zlib
 from pathlib import Path
 
-from mlp import MLP, Sample
-from mnist_data import DEFAULT_DATA_DIR, DEFAULT_SEED, load_mnist, train_validation_indices
+from mlp import BASELINE_HIDDEN_SIZE, MLP, Sample
+from mnist_data import (
+    CLASS_COUNT,
+    DEFAULT_DATA_DIR,
+    DEFAULT_SEED,
+    load_mnist,
+    train_validation_indices,
+)
 
 
-CLASS_COUNT = 10
 SAMPLES_PER_CLASS = 5
-HIDDEN_SIZE = 32
 MIN_CORRECT = 48
 GRADIENT_STEP = 1e-5
 
@@ -30,25 +34,7 @@ def _load_samples(data_dir: Path) -> list[Sample]:
     if any(len(group) != SAMPLES_PER_CLASS for group in groups):
         raise ValueError(f"the training split needs at least {SAMPLES_PER_CLASS} images per digit")
 
-    samples = []
-    for label, group in enumerate(groups):
-        for index in group:
-            pixels = [pixel / 255.0 for pixel in dataset.image(index)]
-            target = [0.0] * CLASS_COUNT
-            target[label] = 1.0
-            samples.append((pixels, target))
-    return samples
-
-
-def _measure(model: MLP, samples: list[Sample]) -> tuple[float, int]:
-    total_loss = 0.0
-    correct = 0
-    for inputs, target in samples:
-        output = model.forward(inputs)
-        total_loss += 0.5 * sum((value - expected) ** 2 for value, expected in zip(output, target))
-        predicted = max(range(len(output)), key=output.__getitem__)
-        correct += target[predicted] == 1.0
-    return total_loss / len(samples), correct
+    return [dataset.classification_sample(index) for group in groups for index in group]
 
 
 def _numerical_gradient(
@@ -57,9 +43,9 @@ def _numerical_gradient(
     original = values[index]
     try:
         values[index] = original + GRADIENT_STEP
-        plus, _ = _measure(model, samples)
+        plus, _ = model.evaluate(samples)
         values[index] = original - GRADIENT_STEP
-        minus, _ = _measure(model, samples)
+        minus, _ = model.evaluate(samples)
     finally:
         values[index] = original
     return (plus - minus) / (2.0 * GRADIENT_STEP)
@@ -94,15 +80,15 @@ def _check_gradients(model: MLP, samples: list[Sample]) -> tuple[int, float]:
 
 def _run(samples: list[Sample], epochs: int, batch_size: int, learning_rate: float) -> bool:
     input_size = len(samples[0][0])
-    model = MLP(input_size, HIDDEN_SIZE, CLASS_COUNT, DEFAULT_SEED)
-    print(f"MLP {input_size} -> {HIDDEN_SIZE} -> {CLASS_COUNT}, seed={DEFAULT_SEED}")
+    model = MLP(input_size, BASELINE_HIDDEN_SIZE, CLASS_COUNT, DEFAULT_SEED)
+    print(f"MLP {input_size} -> {BASELINE_HIDDEN_SIZE} -> {CLASS_COUNT}, seed={DEFAULT_SEED}")
     print(f"Training subset: {len(samples)} images ({SAMPLES_PER_CLASS} per digit)")
     print(f"Epochs={epochs}, batch size={batch_size}, learning rate={learning_rate:g}")
 
     checked, max_error = _check_gradients(model, samples[::SAMPLES_PER_CLASS])
     print(f"Gradient check passed: {checked} parameters, max absolute error={max_error:.3e}")
 
-    loss, correct = _measure(model, samples)
+    loss, correct = model.evaluate(samples)
     initial_loss = loss
     print(f"Epoch 0: loss={loss:.6f}, correct={correct}/{len(samples)}")
     order = list(samples)
@@ -112,7 +98,7 @@ def _run(samples: list[Sample], epochs: int, batch_size: int, learning_rate: flo
         for start in range(0, len(order), batch_size):
             model.step(order[start : start + batch_size], learning_rate)
         if epoch % 10 == 0 or epoch == epochs:
-            loss, correct = _measure(model, samples)
+            loss, correct = model.evaluate(samples)
             print(f"Epoch {epoch}: loss={loss:.6f}, correct={correct}/{len(samples)}")
 
     passed = correct >= MIN_CORRECT and loss < initial_loss

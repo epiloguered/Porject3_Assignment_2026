@@ -29,3 +29,13 @@ python3 train_mlp.py
 脚本从固定训练划分里为每个数字取前 5 张图，共 50 张。网络为 `784 → 32 → 10`，两层使用 Sigmoid，损失为每张图的半平方误差之和再对样本平均。权重初始化和每轮打乱都使用种子 `42`。
 
 训练前用中心有限差分核对两层各 3 个权重和 3 个偏置。默认训练 50 轮，每批 10 张，学习率 `0.8`，可通过 `--epochs`、`--batch-size` 和 `--learning-rate` 调整。脚本输出梯度误差、初始与最终损失和训练集正确数。验收线为最终损失低于初始值，且这 50 张训练图中至少答对 48 张。
+
+## MLP 全量训练
+
+```bash
+python3 -u train_mlp_full.py --data-dir mnist --output-dir results/mlp_full_run
+```
+
+全量实验沿用 `784 → 32 → 10`、Sigmoid 和半平方误差，默认训练 5 轮，每批 64 张，学习率 `0.8`。种子 `42` 用于数据划分、权重初始化和训练顺序。训练指标汇总各批在更新前的预测，验证指标用该轮结束后的模型计算。官方测试集用于 MLP 和 CNN 定型后的统一评估。
+
+每次运行指定一个新目录，内含 `config.json`、`metrics.csv` 和 `best_model.json.gz`。每轮的准确率在 CSV 中以 `[0, 1]` 的比例记录，耗时包含训练和验证。模型按验证准确率选取，准确率相同时选验证损失更低的一轮。解压权重文件并读取 JSON 后，可通过 `MLP.from_state_dict(checkpoint["model"])` 载入。已完成的基线记录在 [results/mlp_full_baseline](results/mlp_full_baseline/)。
