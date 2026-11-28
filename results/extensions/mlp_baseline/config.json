@@ -1,0 +1,26 @@
+{
+  "experiment": "mlp_baseline",
+  "architecture": [
+    784,
+    32,
+    10
+  ],
+  "output_activation": "sigmoid",
+  "loss": "half_squared_error",
+  "label_smoothing": 0.0,
+  "optimizer": "sgd",
+  "momentum": 0.0,
+  "momentum_convention": "",
+  "parameter_count": 25450,
+  "numpy_version": "2.5.5",
+  "openblas_threads": "1",
+  "seed": 42,
+  "data_dir": "mnist",
+  "training_images": 55000,
+  "validation_images": 5000,
+  "epochs": 5,
+  "batch_size": 64,
+  "learning_rate": 0.8,
+  "selection": "maximum validation accuracy, then minimum validation loss",
+  "python_version": "3.12.3"
+}

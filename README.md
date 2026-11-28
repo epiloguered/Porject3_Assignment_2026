@@ -71,3 +71,19 @@ python3 -u evaluate_models.py --data-dir mnist --output-dir results/test_compari
 两组最佳权重均来自第 5 轮。MLP 答对 9,322 张，CNN 答对 9,682 张。配对统计中，412 张仅 CNN 答对，52 张仅 MLP 答对。
 
 错分图左上角的 `5` 上横与下方笔画分开，下部形成小环，MLP 判成 `6`，CNN 判成 `5`。右下角的 `7` 顶部拐弯较圆，CNN 判成 `9`，MLP 判成 `7`。 [错分样例图](results/test_comparison/disagreements.png)
+
+## 拓展实验
+
+在带 NumPy 的 Python 环境中指定一个新目录运行。
+
+```bash
+OPENBLAS_NUM_THREADS=1 python3 -u train_extensions.py --data-dir mnist --output-dir results/extensions_run --jobs 4
+```
+
+拓展模型用 NumPy 执行基础数组运算和矩阵乘法。网络前向、反向、损失和参数更新用公式手写。训练采用原来的 55,000 张训练图与 5,000 张验证图，每批 64 张，共 5 轮。MLP 和 CNN 各试半平方误差基线、交叉熵、标签平滑交叉熵，以及标签平滑交叉熵加动量。两组基线也用本次的批量实现复跑，以便比较同一环境下的耗时。标签平滑将独热标签和均匀分布按 0.95 与 0.05 混合。动量取 `μ=0.9`，更新为 `v = μv + (1−μ)g` 和 `θ = θ − ηv`。
+
+每种配置在相同的 8,192 张训练图上预试三个学习率。对 MLP 和 CNN，按各自四种配置的平均验证准确率选一个共用学习率，使相邻配置只改动对应的实验因素。逐行 LSTM 和 ViT 各按验证准确率选学习率。正式训练从同一架构的相同初始参数重新开始，使用相同的样本顺序。各配置按最高验证准确率选择权重，准确率并列时取验证损失较低的一轮。权重回读复验完成后，在官方测试集上做统一评估。
+
+逐行 LSTM 依次读取图像的 28 行，用 45 维末步隐藏状态完成分类。ViT 使用 16 个 `7×7` 图像块和一个分类标记，嵌入维度 32，采用 1 个双头注意力编码器和 `32 → 104 → 32` 前馈层。分类标记的查询与全部标记的键和值计算注意力，分类头消费该标记。两种架构采用标签平滑交叉熵与动量 SGD。梯度检查覆盖每个参数张量，50 张图的检查记录四种架构的拟合结果。
+
+已完成的运行保存在 `results/extensions/`，其中有各配置的逐轮日志、最佳权重和逐图预测。汇总表给出最佳验证准确率、官方测试准确率和每组耗时。架构样例图按 CSV 中的行列编号对应四种模型的预测。 [实验汇总](results/extensions/summary.csv) · [配对比较](results/extensions/comparisons.csv) · [分歧样例编号](results/extensions/architecture_examples.csv) · [分歧样例图](results/extensions/architecture_examples.png)

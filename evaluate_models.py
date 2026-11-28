@@ -71,8 +71,8 @@ def _png_chunk(name: bytes, data: bytes) -> bytes:
     return struct.pack(">I", len(data)) + name + data + struct.pack(">I", zlib.crc32(name + data))
 
 
-def _write_grid(
-    path: Path, dataset: MNISTDataset, examples: list[tuple[int, int, Prediction]]
+def write_image_grid(
+    path: Path, dataset: MNISTDataset, examples: list[tuple[int, int, int]]
 ) -> None:
     scale = 4
     gap = 8
@@ -81,10 +81,10 @@ def _write_grid(
     width = gap + (tile_width + gap) * EXAMPLES_PER_ROW
     height = gap + (tile_height + gap) * 2
     raster = bytearray([36]) * (width * height)
-    for row, column, prediction in examples:
+    for row, column, index in examples:
         top = gap + row * (tile_height + gap)
         left = gap + column * (tile_width + gap)
-        pixels = dataset.image(prediction.index)
+        pixels = dataset.image(index)
         for image_row in range(dataset.rows):
             start = image_row * dataset.columns
             line = pixels[start : start + dataset.columns]
@@ -154,7 +154,10 @@ def _run(options: argparse.Namespace) -> None:
         ("row", "column", *Prediction._fields),
         ((row + 1, column + 1, *prediction) for row, column, prediction in examples),
     )
-    _write_grid(output / "disagreements.png", dataset, examples)
+    write_image_grid(
+        output / "disagreements.png", dataset,
+        [(row, column, prediction.index) for row, column, prediction in examples],
+    )
     print(f"Saved test metrics, predictions and examples in {output}")
 
 

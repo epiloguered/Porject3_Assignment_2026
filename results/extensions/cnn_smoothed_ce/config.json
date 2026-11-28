@@ -1,0 +1,39 @@
+{
+  "experiment": "cnn_smoothed_ce",
+  "architecture": [
+    [
+      1,
+      28,
+      28
+    ],
+    [
+      8,
+      26,
+      26
+    ],
+    [
+      8,
+      13,
+      13
+    ],
+    10
+  ],
+  "output_activation": "softmax",
+  "loss": "cross_entropy",
+  "label_smoothing": 0.05,
+  "optimizer": "sgd",
+  "momentum": 0.0,
+  "momentum_convention": "",
+  "parameter_count": 13610,
+  "numpy_version": "2.5.5",
+  "openblas_threads": "1",
+  "seed": 42,
+  "data_dir": "mnist",
+  "training_images": 55000,
+  "validation_images": 5000,
+  "epochs": 5,
+  "batch_size": 64,
+  "learning_rate": 0.2,
+  "selection": "maximum validation accuracy, then minimum validation loss",
+  "python_version": "3.12.3"
+}

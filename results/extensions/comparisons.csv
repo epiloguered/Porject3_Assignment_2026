@@ -1,0 +1,10 @@
+effect,before,after,validation_gain_pp,test_gain_pp
+output_and_loss,mlp_baseline,mlp_ce,2.82,2.55
+label_smoothing,mlp_ce,mlp_smoothed_ce,0.32,0.1
+momentum,mlp_smoothed_ce,mlp_smoothed_ce_momentum,0.08,-0.02
+output_and_loss,cnn_baseline,cnn_ce,1.12,0.97
+label_smoothing,cnn_ce,cnn_smoothed_ce,0.02,0.18
+momentum,cnn_smoothed_ce,cnn_smoothed_ce_momentum,0.24,-0.1
+architecture,cnn_smoothed_ce_momentum,mlp_smoothed_ce_momentum,-2.52,-2.02
+architecture,cnn_smoothed_ce_momentum,lstm_smoothed_ce_momentum,-0.6,-0.54
+architecture,cnn_smoothed_ce_momentum,vit_smoothed_ce_momentum,-6.0,-5.21

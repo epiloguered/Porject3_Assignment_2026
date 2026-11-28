@@ -75,7 +75,7 @@ def train_full(
     output_dir.mkdir(parents=True, exist_ok=False)
     config = {
         **model_config,
-        "loss": "mean half squared error",
+        "loss": model_config.get("loss", "mean half squared error"),
         "seed": DEFAULT_SEED,
         "data_dir": str(options.data_dir),
         "training_images": len(train_indices),

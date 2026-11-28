@@ -1,0 +1,5 @@
+experiment,images,epochs,correct,initial_loss,final_loss
+mlp_smoothed_ce_momentum,50,6,49,2.4274874400497652,0.8350155817259555
+cnn_smoothed_ce_momentum,50,3,49,2.3613891160301494,0.5196358388784617
+lstm_smoothed_ce_momentum,50,28,48,2.2822817965395017,0.5018552570027923
+vit_smoothed_ce_momentum,50,12,49,2.6594383882824726,0.585783144857468

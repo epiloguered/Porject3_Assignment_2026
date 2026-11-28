@@ -1,0 +1,11 @@
+experiment,architecture,parameters,loss,label_smoothing,momentum,learning_rate,best_epoch,validation_accuracy,test_accuracy,test_correct,test_images,test_loss,seconds,first_validation_epoch_at_95,seconds_to_95
+mlp_baseline,mlp,25450,half_squared_error,0.0,0.0,0.8,5,0.9216,0.9322,9322,10000,0.058671967736673936,3.042,,
+mlp_ce,mlp,25450,cross_entropy,0.0,0.0,0.8,4,0.9498,0.9577,9577,10000,0.13900945740494863,3.099,,
+mlp_smoothed_ce,mlp,25450,cross_entropy,0.05,0.0,0.8,4,0.953,0.9587,9587,10000,0.42911920508852863,3.208,4,2.567
+mlp_smoothed_ce_momentum,mlp,25450,cross_entropy,0.05,0.9,0.8,5,0.9538,0.9585,9585,10000,0.42305657103915373,3.111,4,2.492
+cnn_baseline,cnn,13610,half_squared_error,0.0,0.0,0.2,5,0.9652,0.9682,9682,10000,0.033743203473061686,62.137,3,37.28
+cnn_ce,cnn,13610,cross_entropy,0.0,0.0,0.2,4,0.9764,0.9779,9779,10000,0.06460043074598121,66.846,1,13.473
+cnn_smoothed_ce,cnn,13610,cross_entropy,0.05,0.0,0.2,4,0.9766,0.9797,9797,10000,0.38673532881790373,62.931,1,12.51
+cnn_smoothed_ce_momentum,cnn,13610,cross_entropy,0.05,0.9,0.2,5,0.979,0.9787,9787,10000,0.3846605901247342,64.507,1,12.93
+lstm_smoothed_ce_momentum,lstm,13780,cross_entropy,0.05,0.9,0.25,5,0.973,0.9733,9733,10000,0.36197485470161955,61.913,2,24.911
+vit_smoothed_ce_momentum,vit,13714,cross_entropy,0.05,0.9,0.05,5,0.919,0.9266,9266,10000,0.4954099411294279,21.426,,

@@ -9,7 +9,14 @@ from pathlib import Path
 from time import perf_counter
 from typing import Protocol
 
-from mnist_data import CLASS_COUNT, DEFAULT_DATA_DIR, DEFAULT_SEED, load_mnist, train_validation_indices
+from mnist_data import (
+    CLASS_COUNT,
+    DEFAULT_DATA_DIR,
+    DEFAULT_SEED,
+    MNISTDataset,
+    load_mnist,
+    train_validation_indices,
+)
 from network import LayerParameters, Sample
 
 
@@ -26,8 +33,7 @@ class Classifier(Protocol):
     def step(self, batch: list[Sample], learning_rate: float) -> tuple[float, int]: ...
 
 
-def _load_samples(data_dir: Path) -> list[Sample]:
-    dataset = load_mnist(data_dir)
+def balanced_training_indices(dataset: MNISTDataset) -> list[int]:
     train_indices, _ = train_validation_indices(len(dataset))
     groups: list[list[int]] = [[] for _ in range(CLASS_COUNT)]
     for index in train_indices:
@@ -39,7 +45,12 @@ def _load_samples(data_dir: Path) -> list[Sample]:
     if any(len(group) != SAMPLES_PER_CLASS for group in groups):
         raise ValueError(f"the training split needs at least {SAMPLES_PER_CLASS} images per digit")
 
-    return [dataset.classification_sample(index) for group in groups for index in group]
+    return [index for group in groups for index in group]
+
+
+def _load_samples(data_dir: Path) -> list[Sample]:
+    dataset = load_mnist(data_dir)
+    return [dataset.classification_sample(index) for index in balanced_training_indices(dataset)]
 
 
 def _numerical_gradient(
